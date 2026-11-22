@@ -699,8 +699,9 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
                         << data.size() << " / " << fileSize << " downloaded (" << static_cast<double>(data.size())/fileSize*100.0 << "%).\n\n";
     // TODO: keep reading until there is data left
     dlIter += 1;
-  } while((data.size()<fileSize) /*&& (dlIter++<ANTPM_RETRIES)*/ );
+  } while((data.size()<fileSize) || (dlIter==0)); // dlIter==0: no block received yet, keep retrying
 
+  CHECK_RETURN_FALSE(data.size()==fileSize);
   return true;
 }
 
