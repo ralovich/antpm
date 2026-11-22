@@ -659,7 +659,7 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
     }
 
     //fprintf(loggerc(), "remaining bytes = %u = 0x%08x\n", resp->detail.downloadRequestResponse.remainingBytes, resp->detail.downloadRequestResponse.remainingBytes);
-    nextOffset += resp->detail.downloadRequestResponse.remainingBytes;
+    // nextOffset += resp->detail.downloadRequestResponse.remainingBytes;
 
     if(dlIter==0) fileSize = resp->fileSize;
     //fprintf(loggerc(), "fileSize = %u = 0x%08x\n", (uint)fileSize, (uint)fileSize);
@@ -679,6 +679,13 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
     }
     //LOG_VAR3(burstData.size(), c2, data.size());
     CHECK_RETURN_FALSE(c2==burstData.size()-32);
+
+    // a response with no data bytes makes no progress so retry the same offset
+    if(c2==0 && (++errorCnt<ANTPM_RETRIES))
+      continue;
+    CHECK_RETURN_FALSE(c2>0);
+    nextOffset += c2;
+
     // if the file size is not a multiple of 8, in the last round we might have received more bytes and overfilled it
     if(fileSize%8!=0 && data.size()>fileSize)
     {
