@@ -612,13 +612,16 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
       continue;
     }
 
-    uint8_t responseVal;
-    sentReqDl = sentReqDl && el.waitForEvent(responseVal, 600);
+    uint8_t responseVal = 0;
+    do
+    {
+      // wait up to 600 ms for the next event message
+      sentReqDl = sentReqDl && el.waitForEvent(responseVal, 600);
+    } while(sentReqDl && responseVal==EVENT_RX_FAIL);
+    // if the event received is a reception loss (EVENT_RX_FAIL), keep waiting
     //pc.rmEvListener(&el);
     sentReqDl = sentReqDl && (responseVal==EVENT_TRANSFER_TX_COMPLETED);
     }
-
-    // TODO: handle event:EVENT_RX_FAIL and continue
 
     if(!sentReqDl && (++errorCnt<ANTPM_RETRIES))
     {
