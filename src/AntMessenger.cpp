@@ -924,6 +924,12 @@ AntMessenger::sendCommand(uchar mesg, uchar *inbuf, uchar len, const size_t time
 bool
 AntMessenger::sendCommand(AntMessage &m, const size_t timeout_ms)
 {
+  const uint8_t chan = m.getPayloadRef()[0];
+  AntChannel& pc = *chs[chan].get();
+  {
+  // the response can arrive before writeMessage() returns: listen before sending
+  AntRespListener respList(pc, m.getMsgId());
+
   bool rv = writeMessage(m);
   if(!rv)
   {
@@ -931,12 +937,6 @@ AntMessenger::sendCommand(AntMessage &m, const size_t timeout_ms)
     return false;
   }
 
-  const uint8_t chan = m.getPayloadRef()[0];
-  AntChannel& pc = *chs[chan].get();
-  {
-  AntRespListener respList(pc, m.getMsgId());
-
-  assert(rv);
   uint8_t respVal;
   rv = respList.waitForResponse(respVal, timeout_ms);
   if(!rv)
