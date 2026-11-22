@@ -701,6 +701,8 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
     LOG(antpm::LOG_RAW) << "\n\nFile " << toString(file,4,'0') << ", downloaded " << std::dec << c2 << " bytes. Total "
                         << data.size() << " / " << fileSize << " downloaded (" << static_cast<double>(data.size())/fileSize*100.0 << "%).\n\n";
     // TODO: keep reading until there is data left
+    // a block was received successfully: reset the per-block retry budget
+    errorCnt = 0;
     dlIter += 1;
   } while((data.size()<fileSize) || (dlIter==0)); // dlIter==0: no block received yet, keep retrying
 
