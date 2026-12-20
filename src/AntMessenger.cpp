@@ -1147,14 +1147,15 @@ AntMessenger::waitForBurst(const uchar chan,
 
   AntChannel& pc = *chs[chan].get();
   {
-  AntBurstListener bl(pc);
-  bool rv = bl.collectBurst(burstData, timeout_ms);
-  found = lastFound = rv;
-  if(!found || !lastFound)
-  {
-    lprintf(antpm::LOG_ERR, "couldn't reconstruct burst data transmission before timeout\n"); fflush(stdout);
-    return false;
-  }
+    AntBurstListener bl(pc);
+    bool rv = bl.collectBurst(burstData, timeout_ms);
+    found = lastFound = rv;
+    if(!found || !lastFound)
+    {
+      lprintf(antpm::LOG_ERR, "couldn't reconstruct burst data transmission before timeout\n");
+      fflush(stdout);
+      return false;
+    }
   }
 
   sanityCheck(__FUNCTION__);
@@ -1170,16 +1171,17 @@ AntMessenger::waitForBroadcast(const uchar chan, AntMessage* reply, const size_t
 
   AntChannel& pc = *chs[chan].get();
   {
-  AntBCastListener bcl(pc);
+    AntBCastListener bcl(pc);
 
-  AntMessage dummy;if(!reply) reply=&dummy;
-  found = bcl.waitForBCast(*reply, timeout_ms);
-  //M_ANTFS_Beacon* beacon(reinterpret_cast<M_ANTFS_Beacon*>(&reply->getPayloadRef()[1]));
-  if(!found)
-  {
-    lprintf(antpm::LOG_ERR, "no matching bcast before timeout ch=%d\n", static_cast<int>(chan)); fflush(stdout);
-  }
-
+    AntMessage dummy;
+    if(!reply) reply=&dummy;
+    found = bcl.waitForBCast(*reply, timeout_ms);
+    //M_ANTFS_Beacon* beacon(reinterpret_cast<M_ANTFS_Beacon*>(&reply->getPayloadRef()[1]));
+    if(!found)
+    {
+      lprintf(antpm::LOG_ERR, "no matching bcast before timeout ch=%d\n", static_cast<int>(chan));
+      fflush(stdout);
+    }
   }
 
   sanityCheck(__FUNCTION__);
