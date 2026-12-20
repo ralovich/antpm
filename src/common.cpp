@@ -340,7 +340,26 @@ getVersionString()
 #else
   "unknow_compiler"
 #endif
-      + (little_endian ? std::string(" LittleEndian") : std::string(" BigEndian"));
+      + (little_endian ? std::string(" LittleEndian") : std::string(" BigEndian"))
+    + " " +
+#if defined(__arm__)
+    "arm";
+#elif defined(__aarch64__)
+  "arm64";
+#elif defined(__x86_64__)
+  "x86_64";
+#elif defined(_M_ARM)
+  "ARM";
+#elif defined(_M_ARM64)
+  "ARM64";
+#elif defined(_M_IX86)
+  "x86";
+#elif defined(_M_X64)
+  "x64";
+#else
+  "unknown_arch";
+#endif
+
 #undef DO_STRINGIZE
 #undef STRINGIZE
 }
