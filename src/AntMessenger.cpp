@@ -628,7 +628,7 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
 
     // TODO: read bcast here?
 
-    if(!bl.collectBurst(burstData, 10000) && (++errorCnt<ANTPM_RETRIES))
+    if(!bl.collectBurst(burstData, ANTPM_DOWNLOAD_BURST_TIMEOUT_MS) && (++errorCnt<ANTPM_RETRIES))
     {
       //pc.rmMsgListener(&bl);
       continue;
