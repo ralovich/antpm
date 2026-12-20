@@ -17,6 +17,7 @@
 // ***** END LICENSE BLOCK *****
 #pragma once
 
+#include "common.hpp" // ANTPM_LQUEUE_TIMEOUT_MS
 #include <atomic>
 #include <cassert>
 #include <condition_variable>
@@ -91,10 +92,18 @@ public:
   }
 
 protected:
+  std::chrono::milliseconds
+  get_td() const
+  {
+    return this->td;
+  }
+
+protected:
   mutable std::mutex m_mtx;
   std::condition_variable m_pushEvent;
   DataList m_q;
-  std::chrono::milliseconds td{1000};
+private:
+  std::chrono::milliseconds td{antpm::ANTPM_LQUEUE_TIMEOUT_MS};
 };
 
 
@@ -148,7 +157,7 @@ public:
       std::unique_lock<std::mutex> lock(Super::m_mtx);
 
       using namespace std::chrono_literals;
-      if(std::cv_status::timeout == Super::m_pushEvent.wait_for(lock, Super::td)) // will automatically and atomically unlock mutex while it waits
+      if(std::cv_status::timeout == Super::m_pushEvent.wait_for(lock, Super::get_td())) // will automatically and atomically unlock mutex while it waits
       {
         //std::cout << "no event before timeout\n";
         //printf("no event before timeout\n");
@@ -314,7 +323,7 @@ protected:
       std::unique_lock<std::mutex> lock(Super::m_mtx);
 
       using namespace std::chrono_literals;
-      if(std::cv_status::timeout == Super::m_pushEvent.wait_for(lock, Super::td)) // will automatically and atomically unlock mutex while it waits
+      if(std::cv_status::timeout == Super::m_pushEvent.wait_for(lock, Super::get_td())) // will automatically and atomically unlock mutex while it waits
       {
         //std::cout << "no event before timeout\n";
         if(Super::m_q.empty())
