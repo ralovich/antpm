@@ -181,15 +181,12 @@ AntMessenger::ANT_CloseChannel(uchar chan, const size_t timeout_ms)
 
   AntChannel& pc = *chs[chan].get();
   AntEvListener el(pc);
-  //pc.addEvListener(&el);
 
   uint8_t msgCode;
   rv = rv && el.waitForEvent(msgCode, timeout_ms/2);
   rv = rv && (msgCode==EVENT_CHANNEL_CLOSED
               || msgCode==CHANNEL_IN_WRONG_STATE
               || msgCode==CHANNEL_NOT_OPENED);
-
-  //pc.rmEvListener(&el);
 
   return rv;
 }
@@ -349,7 +346,6 @@ AntMessenger::ANTFS_Pairing(const uchar chan, const uint hostSN, const std::stri
 
   AntChannel& pc = *chs[chan].get();
   AntBurstListener bl(pc);
-  //pc.addMsgListener(&bl);
 
   bool sentPairing = false;
   for(int i = 0; i < ANTPM_RETRIES; i++)
@@ -367,11 +363,9 @@ AntMessenger::ANTFS_Pairing(const uchar chan, const uint hostSN, const std::stri
 
     AntChannel& pc = *chs[chan].get();
     AntEvListener el(pc);
-    //pc.addEvListener(&el);
 
     uint8_t responseVal;
     sentPairing = sentPairing && el.waitForEvent(responseVal, 800);
-    //pc.rmEvListener(&el);
     sentPairing = sentPairing && (responseVal==EVENT_TRANSFER_TX_COMPLETED);
 
     if(sentPairing)
@@ -386,7 +380,6 @@ AntMessenger::ANTFS_Pairing(const uchar chan, const uint hostSN, const std::stri
   // ANTFS_RespAuthenticate
   std::vector<uchar> burstData;
   /*bool rv =*/ bl.collectBurst(burstData, 30*1000); // 30s to allow user confirmation
-  //pc.rmMsgListener(&bl);
 
   CHECK_RETURN_FALSE_LOG_OK_DBG2(burstData.size()==3*8);
   const M_ANTFS_Response_Pairing* resp(reinterpret_cast<const M_ANTFS_Response_Pairing*>(&burstData[8]));
@@ -450,11 +443,9 @@ AntMessenger::ANTFS_Authenticate(const uchar chan, const uint hostSN, const uint
 
     AntChannel& pc = *chs[chan].get();
     AntEvListener el(pc);
-    //pc.addEvListener(&el);
 
     uint8_t responseVal;
     sentReqAuth = sentReqAuth && el.waitForEvent(responseVal, 800);
-    //pc.rmEvListener(&el);
     sentReqAuth = sentReqAuth && (responseVal==EVENT_TRANSFER_TX_COMPLETED);
 
     if(sentReqAuth)
@@ -607,14 +598,11 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
     sentReqDl = ANT_SendBurstData2(chan, reinterpret_cast<uchar*>(&dl), sizeof(dl));
     if(!sentReqDl && (++errorCnt<ANTPM_RETRIES))
     {
-      //pc.rmEvListener(&el);
-      //pc.rmMsgListener(&bl);
       continue;
     }
 
     uint8_t responseVal;
     sentReqDl = sentReqDl && el.waitForEvent(responseVal, 600);
-    //pc.rmEvListener(&el);
     sentReqDl = sentReqDl && (responseVal==EVENT_TRANSFER_TX_COMPLETED);
     }
 
@@ -622,7 +610,6 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
 
     if(!sentReqDl && (++errorCnt<ANTPM_RETRIES))
     {
-      //pc.rmMsgListener(&bl);
       continue;
     }
 
@@ -630,10 +617,8 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
 
     if(!bl.collectBurst(burstData, ANTPM_DOWNLOAD_BURST_TIMEOUT_MS) && (++errorCnt<ANTPM_RETRIES))
     {
-      //pc.rmMsgListener(&bl);
       continue;
     }
-    //pc.rmMsgListener(&bl);
     }
 
     //// ANTFS_RespDownload
@@ -717,13 +702,11 @@ AntMessenger::ANTFS_Erase(const uchar chan, const ushort file)
   {
     AntChannel& pc = *chs[chan].get();
     AntBurstListener bl(pc);
-    //pc.addMsgListener(&bl);
 
     CHECK_RETURN_FALSE_LOG_OK(ANT_SendAcknowledgedData(chan, reinterpret_cast<uchar*>(&cmd), ANTPM_ERASE_CMD_TIMEOUT_MS));
 
     std::vector<uchar> burstData;
     bool rv = bl.collectBurst(burstData, ANTPM_ERASE_BURST_TIMEOUT_MS);
-    //pc.rmMsgListener(&bl);
 
     //TODO interpret bursted response
     //// M_ANTFS_Response for erase
@@ -767,13 +750,11 @@ AntMessenger::ANTFS_RequestClientDeviceSerialNumber(const uchar chan, const uint
   {
   AntChannel& pc = *chs[chan].get();
   AntBurstListener bl(pc);
-  //pc.addMsgListener(&bl);
 
 
 
   std::vector<uchar> burstData;
   /*bool rv =*/ bl.collectBurst(burstData, 5000);
-  //pc.rmMsgListener(&bl);
 
   // TODO: interpret event:EVENT_TRANSFER_RX_FAILED as signal of failed bursting
 
@@ -837,11 +818,9 @@ AntMessenger::ANTFS_Direct(const uchar chan, const uint64_t code, std::vector<ui
 
     AntChannel& pc = *chs[chan].get();
     AntEvListener el(pc);
-    //pc.addEvListener(&el);
 
     uint8_t responseVal;
     sentDirect = sentDirect && el.waitForEvent(responseVal, 800);
-    //pc.rmEvListener(&el);
     sentDirect = sentDirect && (responseVal==EVENT_TRANSFER_TX_COMPLETED);
 
     if(sentDirect)
@@ -948,7 +927,6 @@ AntMessenger::sendRequest(uchar reqMsgId, uchar chan, AntMessage *response, cons
   bool rv = false;
   {
   AntReqListener rl(pc, reqMsgId, chan);
-  //pc.addMsgListener(&rl);
 
   rv = writeMessage(reqMsg);
   if(!rv)
@@ -966,7 +944,6 @@ AntMessenger::sendRequest(uchar reqMsgId, uchar chan, AntMessage *response, cons
 
   rv = rv&& rl.waitForMsg(response, timeout_ms);
 
-  //pc.rmMsgListener(&rl);
   }
   sanityCheck(__FUNCTION__);
 
@@ -1023,7 +1000,6 @@ AntMessenger::sendAckData(const uchar chan, const uchar data[8], const size_t ti
   bool rv = false;
   {
   AntEvListener el(pc);
-  //pc.addEvListener(&el);
 
   rv = writeMessage(m);
   if(!rv)
@@ -1034,7 +1010,6 @@ AntMessenger::sendAckData(const uchar chan, const uchar data[8], const size_t ti
 
   uint8_t responseVal;
   bool found = el.waitForEvent(responseVal, timeout_ms);
-  //pc.rmEvListener(&el);
   found = found && (responseVal==EVENT_TRANSFER_TX_COMPLETED);
   //TODO: loop sending until responseVal==EVENT_TRANSFER_TX_COMPLETED
 
@@ -1174,9 +1149,7 @@ AntMessenger::waitForBurst(const uchar chan,
   AntChannel& pc = *chs[chan].get();
   {
   AntBurstListener bl(pc);
-  //pc.addMsgListener(&bl);
   bool rv = bl.collectBurst(burstData, timeout_ms);
-  //pc.rmMsgListener(&bl);
   found = lastFound = rv;
   if(!found || !lastFound)
   {
@@ -1199,11 +1172,9 @@ AntMessenger::waitForBroadcast(const uchar chan, AntMessage* reply, const size_t
   AntChannel& pc = *chs[chan].get();
   {
   AntBCastListener bcl(pc);
-  //pc.addBCastListener(&bcl);
 
   AntMessage dummy;if(!reply) reply=&dummy;
   found = bcl.waitForBCast(*reply, timeout_ms);
-  //pc.rmBCastListener(&bcl);
   //M_ANTFS_Beacon* beacon(reinterpret_cast<M_ANTFS_Beacon*>(&reply->getPayloadRef()[1]));
   if(!found)
   {
