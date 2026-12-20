@@ -150,7 +150,7 @@ BOOST_AUTO_TEST_CASE(test_lqueue1)
   p.start_q_th();
 
   using namespace std::chrono_literals;
-  std::this_thread::sleep_for( 100ms );
+  antpm::sleepms(100);
 
 
   p.kill_producer();

@@ -147,7 +147,7 @@ IF(USE_BOOST_TEST)
   enable_testing()
 ENDIF()
   
-SET(SRCS
+SET(ANTPM_SRCS
   antdefs.hpp antdefs.cpp
   w_inttypes.h w_stdint.h stdintfwd.hpp
   common.hpp common.cpp
@@ -172,8 +172,8 @@ SET(SRCS
   ANTPM_VERSION.inc
 )
 IF(NOT WIN32)
-  SET(SRCS
-      ${SRCS}
+  SET(ANTPM_SRCS
+      ${ANTPM_SRCS}
       SerialTty.hpp SerialTty.cpp
       )
   SET(MY_ANTPM_LIBRARIES "pthread")
@@ -184,10 +184,10 @@ IF(NOT WIN32)
       SET(LIBUSB_1_LIBRARIES ${pkgcfg_lib_LIBUSB_1_usb-1.0})
   ENDIF()
 ENDIF()
-
+SET(ANTPM_SRCS ${ANTPM_SRCS} CACHE INTERNAL "ANTPM sources")
 
 ADD_LIBRARY(antpm
-  ${SRCS}
+  ${ANTPM_SRCS}
   )
 TARGET_INCLUDE_DIRECTORIES(antpm
   PUBLIC .

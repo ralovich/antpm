@@ -21,12 +21,24 @@ TARGET_LINK_LIBRARIES(testDateTime
 )
 
 
+# This is a white-box test, where mocking with timeouts is necessary.
+SET(ANTPM_SRCS2 "")
+foreach(S IN LISTS ANTPM_SRCS)
+  list(APPEND ANTPM_SRCS2 "../${S}")
+endforeach()
 ADD_EXECUTABLE(sm1
   sm1.cpp
+  ${ANTPM_SRCS2}
+)
+target_include_directories(sm1
+  PRIVATE ..
+  PRIVATE ${LIBUSB_1_INCLUDE_DIRS}
+  PRIVATE ${Boost_INCLUDE_DIR}
 )
 TARGET_LINK_LIBRARIES(sm1
-  antpm
   Boost::unit_test_framework
+  ${LIBUSB_1_LIBRARIES}
+  ${MY_ANTPM_LIBRARIES}
 )
 
 ADD_EXECUTABLE(lq1
