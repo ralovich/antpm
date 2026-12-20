@@ -77,7 +77,7 @@ BOOST_AUTO_TEST_CASE(convert)
     const char* s="2013-07-06T20:40:16Z";
     std::time_t t=1373143216;
 
-    //LOG(LOG_INF) << DeviceSettings::str2time(s) << "\t" << t << "\n" << std::endl;
+    std::cout << DeviceSettings::str2time(s) << "\t" << t << "\n" << std::endl;
 
     BOOST_CHECK(DeviceSettings::str2time(s) == t);
 
@@ -89,7 +89,7 @@ BOOST_AUTO_TEST_CASE(convert)
     const char* s="2013-07-06T21:01:28Z";
     std::time_t t=1373144488;
 
-    //std::cout << DeviceSettings::str2time(s) << "\n";
+    std::cout << DeviceSettings::str2time(s) << "\t" << t << "\n";
 
     BOOST_CHECK(DeviceSettings::str2time(s) == t);
 
