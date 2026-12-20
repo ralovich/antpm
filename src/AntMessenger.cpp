@@ -914,7 +914,7 @@ AntMessenger::sendCommand(AntMessage &m, const size_t timeout_ms)
   bool rv = writeMessage(m);
   if(!rv)
   {
-    lprintf(antpm::LOG_ERR, "writeMessage failed\n");
+    lprintf(antpm::LOG_ERR, "sendCommand/writeMessage failed\n");
     return false;
   }
 
@@ -928,7 +928,7 @@ AntMessenger::sendCommand(AntMessage &m, const size_t timeout_ms)
   rv = respList.waitForResponse(respVal, timeout_ms);
   if(!rv)
   {
-    lprintf(antpm::LOG_ERR, "waitForResponse failed\n");
+    lprintf(antpm::LOG_ERR, "sendCommand/waitForResponse failed\n");
     return false;
   }
   }
@@ -953,7 +953,7 @@ AntMessenger::sendRequest(uchar reqMsgId, uchar chan, AntMessage *response, cons
   rv = writeMessage(reqMsg);
   if(!rv)
   {
-    lprintf(antpm::LOG_ERR, "writeMessage failed\n");
+    lprintf(antpm::LOG_ERR, "sendRequest/writeMessage failed\n");
     return false;
   }
 
@@ -1028,7 +1028,7 @@ AntMessenger::sendAckData(const uchar chan, const uchar data[8], const size_t ti
   rv = writeMessage(m);
   if(!rv)
   {
-    lprintf(antpm::LOG_ERR, "writeMessage failed\n");
+    lprintf(antpm::LOG_ERR, "sendAckData/writeMessage failed\n");
     return false;
   }
 
