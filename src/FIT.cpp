@@ -815,7 +815,7 @@ uint16_t FIT::CRC_byte(uint16_t crc, uint8_t byte)
   return crc;
 }
 
-string FIT::getDataString(uint8_t *ptr, uint8_t size, uint8_t baseType, uint8_t messageType, uint8_t fieldNum)
+string FIT::getDataString(uint8_t *ptr, uint8_t size, uint8_t baseType, uint16_t messageType, uint8_t fieldNum)
 {
   ostringstream strstrm;
   strstrm.setf(ios::fixed,ios::floatfield);

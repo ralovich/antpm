@@ -336,7 +336,7 @@ public:
     ~FIT();
 
     uint16_t CRC_byte(uint16_t crc, uint8_t byte);
-    std::string getDataString(uint8_t *ptr, uint8_t size, uint8_t baseType, uint8_t messageType, uint8_t fieldNum);
+    std::string getDataString(uint8_t *ptr, uint8_t size, uint8_t baseType, uint16_t messageType, uint8_t fieldNum);
     bool parse(std::vector<uint8_t> &fitData, GPX &gpx);
     bool parseZeroFile(std::vector<uint8_t> &data, ZeroFileContent &zeroFileContent);
 
@@ -347,8 +347,8 @@ public:
 
 private:
     std::map<uint8_t, std::string> messageTypeMap;
-    std::map<uint8_t, std::map<uint8_t, std::string> > messageFieldNameMap;
-    std::map<uint8_t, std::map<uint8_t, uint8_t> > messageFieldTypeMap;
+    std::map<uint16_t, std::map<uint8_t, std::string> > messageFieldNameMap;
+    std::map<uint16_t, std::map<uint8_t, uint8_t> > messageFieldTypeMap;
     std::map<uint8_t, std::string> dataTypeMap;
     std::map<uint8_t, std::map<uint8_t, std::string> > enumMap;
     std::map<uint8_t, std::string> manufacturerMap;
