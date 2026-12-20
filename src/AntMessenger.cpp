@@ -274,7 +274,6 @@ AntMessenger::ANT_SendBurstData2(const uchar chan, const std::vector<uchar>& dat
     {
       //LOG_VAR(waitForBroadcast(chan,0,800));
       CHECK_RETURN_FALSE(waitForBroadcast(chan,0,ANTPM_SENDBURSTDATA2_TIMEOUT_MS));
-      //sleepms(10);
     }
     ++seq;
     if(seq==4)
