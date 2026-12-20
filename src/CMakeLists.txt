@@ -65,8 +65,13 @@ ENDIF()
 
 
 IF(MSVC)
+  IF("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "ARM64")
+    SET(LIBUSB_ROOT "C:/vcpkg/installed/arm64-windows" CACHE PATH "Libusb PATH")
+    SET(BOOST_ROOT  "C:/vcpkg/installed/arm64-windows" CACHE PATH "Boost PATH" )
+  ELSE()
     SET(LIBUSB_ROOT "C:/vcpkg/installed/x64-windows" CACHE PATH "Libusb PATH")
-    SET(BOOST_ROOT "C:/vcpkg/installed/x64-windows"  CACHE PATH "Boost PATH" )
+    SET(BOOST_ROOT  "C:/vcpkg/installed/x64-windows" CACHE PATH "Boost PATH" )
+  ENDIF()
 
   SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP")
   SET(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /MD")
