@@ -18,17 +18,28 @@ jobs:
         os:
           - macos-latest
           - ubuntu-latest
+          - ubuntu-26.04-arm
           - windows-2025-vs2026
           - windows-11-arm
         # https://stackoverflow.com/a/68940067
-        compiler: [ {cpp: g++, c: gcc}, {cpp: clang++, c: clang} ]
+        compiler: [ {cpp: g++, c: gcc}, {cpp: clang++, c: clang}, {cpp: msvc, c: msvc} ]
         exclude:
+          - os: ubuntu-latest
+            compiler: {cpp: msvc, c: msvc}
+          - os: ubuntu-26.04-arm
+            compiler: {cpp: msvc, c: msvc}
           - os: macos-latest
             compiler: {cpp: g++, c: gcc}
+          - os: macos-latest
+            compiler: {cpp: msvc, c: msvc}
           - os: windows-2025-vs2026
             compiler: {cpp: g++, c: gcc}
+          - os: windows-2025-vs2026
+            compiler: {cpp: clang++, c: clang}
           - os: windows-11-arm
             compiler: {cpp: g++, c: gcc}
+          - os: windows-11-arm
+            compiler: {cpp: clang++, c: clang}
   
     # The CMake configure and build commands are platform agnostic and should work equally well on Windows or Mac.
     # You can convert this to a matrix build if you need cross-platform coverage.
