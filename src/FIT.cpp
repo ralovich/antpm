@@ -1272,7 +1272,7 @@ bool FIT::parse(vector<uint8_t> &fitData, GPX &gpx)
               case 101: // Length
               {
                 strstrm.clear();
-                strstrm << rd.rfx.globalNum << "." << (unsigned)rf.definitionNum << ": " << messageFieldNameMap[rd.rfx.globalNum][rf.definitionNum] << " (";
+                strstrm << rd.rfx.globalNum << "." << static_cast<unsigned>(rf.definitionNum) << ": " << messageFieldNameMap[rd.rfx.globalNum][rf.definitionNum] << " (";
                 switch (rf.definitionNum)
                 {
                   case 2 : // Start Time
