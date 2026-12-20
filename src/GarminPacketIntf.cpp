@@ -61,10 +61,10 @@ GarminPacketIntf::interpret(std::vector<uint8_t> data)
     sstr << "data_size=" << (int)gp->mDataSize << endl;
     sstr << "max  size=" << data.size()-off-12 << endl;
 
-    switch(gp->mPacketType)
-    {
+    // switch(gp->mPacketType)
+    // {
 
-    }
+    // }
   }
   sstr << "---------------\n\n\n";
 
