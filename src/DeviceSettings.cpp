@@ -24,7 +24,7 @@
 #include "common.hpp"
 #include <boost/property_tree/ptree.hpp>
 #include <boost/property_tree/ini_parser.hpp>
-#ifdef _WIN32
+#ifdef _MSC_VER
 #include <boost/date_time/posix_time/posix_time.hpp>
 #endif
 #include "Log.hpp"
@@ -50,7 +50,7 @@ DeviceSettings::loadDefaultValues()
   y2k.tm_hour = 0;   y2k.tm_min = 0; y2k.tm_sec = 0;
   y2k.tm_year = 100; y2k.tm_mon = 0; y2k.tm_mday = 1;
   y2k.tm_isdst = -1;
-#ifndef _WIN32
+#ifndef _MSC_VER
   LastUserProfileTime = ::mktime(&y2k) - timezone;
   LastTransferredTime = ::mktime(&y2k) - timezone;
 #else
@@ -139,7 +139,7 @@ DeviceSettings::str2time(const char* from)
   struct tm tm;
   memset(&tm, 0, sizeof(struct tm));
   //strptime("2001-11-12 18:31:01", "%Y-%m-%d %H:%M:%S", &tm);
-#ifndef _WIN32
+#ifndef _MSC_VER
   char* rv = ::strptime(from, "%Y-%m-%dT%H:%M:%SZ", &tm);
   bool ok = rv==from+::strlen(from);
   if(!ok)
@@ -156,7 +156,7 @@ DeviceSettings::str2time(const char* from)
   std::time_t myt  = ::mktime(&tm);
   if(myt < 0)
     return 0;
-#ifndef _WIN32
+#ifndef _MSC_VER
   std::time_t mytz = timezone;
 #else
   std::time_t mytz = _timezone;
@@ -173,7 +173,7 @@ DeviceSettings::time2str(const std::time_t t)
   memset(outstr, 0, sizeof(outstr));
   struct tm tm;
   memset(&tm, 0, sizeof(struct tm));
-#ifndef _WIN32
+#ifndef _MSC_VER
   ::gmtime_r(&t, &tm);
 #else
   gmtime_s(&tm, &t);

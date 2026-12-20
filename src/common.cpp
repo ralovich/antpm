@@ -163,17 +163,17 @@ getConfigFolder()
   // $XDG_CONFIG_HOME defines the base directory relative to which user specific configuration files should be stored.
   // If $XDG_CONFIG_HOME is either not set or empty, a default equal to $HOME/.config should be used. 
 
-#ifndef _WIN32
+#if defined(_WIN32) || defined(_WIN64)
+  const char* e3 = getenv("USERPROFILE");
+  if(e3 && strlen(e3) > 0)
+    return std::string(e3) + "/.config/" APP_NAME "/";
+#else
   const char* e1 = getenv("XDG_CONFIG_HOME");
   const char* e2 = getenv("HOME");
   if(e1 && strlen(e1) > 0)
     return std::string(e1) + "/" APP_NAME "/";
   else if(e2 && strlen(e2) > 0)
     return std::string(e2) + "/.config/" APP_NAME "/";
-#else
-  const char* e3 = getenv("USERPROFILE");
-  if(e3 && strlen(e3) > 0)
-    return std::string(e3) + "/.config/" APP_NAME "/";
 #endif
   else
     return "~/.config/" APP_NAME "/";
