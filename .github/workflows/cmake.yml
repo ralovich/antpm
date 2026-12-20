@@ -91,10 +91,14 @@ jobs:
       # Build your program with the given configuration
       run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}} -j
 
-    - name: Env
+    - name: Windows Env
       if: runner.os == 'Windows'
       run: |
         echo "PATH="$env:path
+        Get-TimeZone
+        Write-Host "Setting system time zone to UTC"
+        Set-TimeZone -Id "UTC" -ErrorAction Stop
+        Get-TimeZone
       
     - name: Test
       working-directory: ${{github.workspace}}/build
