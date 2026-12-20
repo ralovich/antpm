@@ -2,6 +2,9 @@ name: QEMU to run BigEndian s390x Linux
 
 on:
   push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
   workflow_dispatch:
 
 jobs:
