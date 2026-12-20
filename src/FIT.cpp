@@ -1379,6 +1379,11 @@ bool FIT::parse(vector<uint8_t> &fitData, GPX &gpx)
 //        {
 //          LOG_VAR2(i, tstamps[i]);
 //        }
+  if (tstamps.empty())
+  {
+    logger() << "No timestamps found in FIT file\n";
+    return false;
+  }
   mFirstTimestamp = tstamps.front();
   mLastTimestamp = tstamps.back();
 
