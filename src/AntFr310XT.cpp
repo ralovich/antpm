@@ -55,8 +55,6 @@ const ushort waveform = 0x5300;
 const uchar fsFreq = 0x46;  // other values seen: 0x46 0x50 0x0f
 const uchar beaconPer = 0x04;
 const uchar fsSearchTimeout = 0x03;
-const int ANTPM_MAX_RESTARTS = 10;
-const int ANTPM_DELAY_MS_UNHANDLED = 1000;
 
 
 struct AntFr310XT_EventLoop
@@ -381,7 +379,7 @@ AntFr310XT::handleEvents()
   {
     AntMessage m;
     //CHECK_RETURN_FALSE(m_antMessenger->waitForBroadcastDataAvail(chan, &m, 20000));//link beacon
-    if(!m_antMessenger->waitForBroadcast(chan, &m, 20000))  //link beacon
+    if(!m_antMessenger->waitForBroadcast(chan, &m, ANTPM_WAIT_FOR_LINK_BEACON_TIMEOUT_MS))  //link beacon
     {
       LOG(LOG_RAW) << "\n\nNo device available for linking!\n\n\n";
       return false;
@@ -400,7 +398,7 @@ AntFr310XT::handleEvents()
     ushort devNum=0;
     uchar  devId=0;
     uchar  transType=0;
-    CHECK_RETURN_FALSE(m_antMessenger->ANT_GetChannelId(chan, &devNum, &devId, &transType, 1000));
+    CHECK_RETURN_FALSE(m_antMessenger->ANT_GetChannelId(chan, &devNum, &devId, &transType, ANTPM_GETCHANNELID_TIMEOUT_MS));
     LOG(LOG_RAW) << "\n\nFound device devNum=0x" << toString<ushort>(devNum) << " devId=0x" << toString<uint>(devId,2,'0') << " transType=0x" << toString<uint>(transType,2,'0') << "\n\n\n";
     //GarminProducts prod;
     //if(guessDeviceType(devNum, devId, transType, &prod))
@@ -418,7 +416,7 @@ AntFr310XT::handleEvents()
   {
     // TODO: acc counter how many BADs we handle, then bail out
     m_antMessenger->ANT_CloseChannel(chan);
-    sleepms(800);
+    sleepms(ANTPM_BAD_MS);
     changeStateSafe(ST_ANTFS_RESTART);
   }
   else if(state == ST_ANTFS_AUTH0_SN)

@@ -104,7 +104,7 @@ AntMessenger::ANT_ResetSystem()
 {
   uchar filler = 0;
   bool rv = writeMessage(MESG_SYSTEM_RESET_ID, &filler, 1);
-  sleepms(1000);
+  sleepms(ANTPM_RESET_MS);
   return rv;
 }
 
@@ -276,7 +276,7 @@ AntMessenger::ANT_SendBurstData2(const uchar chan, const std::vector<uchar>& dat
     if(start==0 && data.size()>8)
     {
       //LOG_VAR(waitForBroadcast(chan,0,800));
-      CHECK_RETURN_FALSE(waitForBroadcast(chan,0,800));
+      CHECK_RETURN_FALSE(waitForBroadcast(chan,0,ANTPM_SENDBURSTDATA2_TIMEOUT_MS));
       //sleepms(10);
     }
     ++seq;
@@ -719,10 +719,10 @@ AntMessenger::ANTFS_Erase(const uchar chan, const ushort file)
     AntBurstListener bl(pc);
     //pc.addMsgListener(&bl);
 
-    CHECK_RETURN_FALSE_LOG_OK(ANT_SendAcknowledgedData(chan, reinterpret_cast<uchar*>(&cmd), 1500));
+    CHECK_RETURN_FALSE_LOG_OK(ANT_SendAcknowledgedData(chan, reinterpret_cast<uchar*>(&cmd), ANTPM_ERASE_CMD_TIMEOUT_MS));
 
     std::vector<uchar> burstData;
-    bool rv = bl.collectBurst(burstData, 6000);
+    bool rv = bl.collectBurst(burstData, ANTPM_ERASE_BURST_TIMEOUT_MS);
     //pc.rmMsgListener(&bl);
 
     //TODO interpret bursted response
@@ -1258,7 +1258,7 @@ AntMessenger::th_messageHandler()
     }
     else
     {
-      sleepms(1000);
+      sleepms(ANTPM_MESSAGEHANDLER_DELAY_MS);
     }
     assemblePackets(q);
   }

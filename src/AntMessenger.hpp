@@ -124,7 +124,7 @@ public:
   bool ANT_SetSearchWaveform(uchar chan, ushort wave);
   bool ANT_SetChannelId(const uchar chan, const ushort devNum, const uchar devId, const uchar transType);
   bool ANT_OpenChannel(uchar chan);
-  bool ANT_CloseChannel(uchar chan, const size_t timeout_ms = 1000);
+  bool ANT_CloseChannel(uchar chan, const size_t timeout_ms = ANTPM_CLOSECHANNEL_TIMEOUT_MS);
   bool ANT_RequestMessage(uchar chan, uchar reqMsgId);
   bool ANT_GetChannelId(const uchar chan, ushort* devNum, uchar* devId, uchar* transType, const size_t timeout_ms = 0);
   bool ANT_SendAcknowledgedData(const uchar chan, const uchar data[8], const size_t timeout_ms = 0);
@@ -160,8 +160,8 @@ private:
   void sanityCheck(const char* caller);
   
 public:
-  bool waitForBurst(const uchar chan, std::vector<uchar>& burstData, const size_t timeout_ms = 30000);
-  bool waitForBroadcast(const uchar chan, AntMessage* reply = NULL, const size_t timeout_ms = 2000);
+  bool waitForBurst(const uchar chan, std::vector<uchar>& burstData, const size_t timeout_ms = ANTPM_WAITFORBURST_TIMEOUT_MS);
+  bool waitForBroadcast(const uchar chan, AntMessage* reply = NULL, const size_t timeout_ms = ANTPM_WAITFORBCAST_TIMEOUT_MS);
   void interruptWait();
 //public:
 private:
