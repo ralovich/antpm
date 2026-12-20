@@ -42,7 +42,9 @@ public:
   virtual ~lqueue2()
   {
     std::scoped_lock lock(m_mtx);
+#ifndef NDEBUG
     fprintf(stdout, "%s %s remaining ql=%d\n", __FUNCTION__, boost::core::demangle(typeid(this).name()).c_str(), static_cast<int>(m_q.size()));
+#endif
   }
 
   bool empty() const
