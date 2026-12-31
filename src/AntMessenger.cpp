@@ -600,12 +600,15 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
       continue;
     }
 
-    uint8_t responseVal;
-    sentReqDl = sentReqDl && el.waitForEvent(responseVal, 600);
+    uint8_t responseVal = 0;
+    do
+    {
+      // wait up to 600 ms for the next event message
+      sentReqDl = sentReqDl && el.waitForEvent(responseVal, 600);
+    } while(sentReqDl && responseVal==EVENT_RX_FAIL);
+    // if the event received is a reception loss (EVENT_RX_FAIL), keep waiting
     sentReqDl = sentReqDl && (responseVal==EVENT_TRANSFER_TX_COMPLETED);
     }
-
-    // TODO: handle event:EVENT_RX_FAIL and continue
 
     if(!sentReqDl && (++errorCnt<ANTPM_RETRIES))
     {
@@ -640,7 +643,7 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
     }
 
     //fprintf(loggerc(), "remaining bytes = %u = 0x%08x\n", resp->detail.downloadRequestResponse.remainingBytes, resp->detail.downloadRequestResponse.remainingBytes);
-    nextOffset += resp->detail.downloadRequestResponse.remainingBytes;
+    // nextOffset += resp->detail.downloadRequestResponse.remainingBytes;
 
     if(dlIter==0) fileSize = resp->fileSize;
     //fprintf(loggerc(), "fileSize = %u = 0x%08x\n", (uint)fileSize, (uint)fileSize);
@@ -660,6 +663,13 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
     }
     //LOG_VAR3(burstData.size(), c2, data.size());
     CHECK_RETURN_FALSE(c2==burstData.size()-32);
+
+    // a response with no data bytes makes no progress so retry the same offset
+    if(c2==0 && (++errorCnt<ANTPM_RETRIES))
+      continue;
+    CHECK_RETURN_FALSE(c2>0);
+    nextOffset += c2;
+
     // if the file size is not a multiple of 8, in the last round we might have received more bytes and overfilled it
     if(fileSize%8!=0 && data.size()>fileSize)
     {
@@ -682,9 +692,12 @@ AntMessenger::ANTFS_Download( const uchar chan, const ushort file, std::vector<u
     LOG(antpm::LOG_RAW) << "\n\nFile " << toString(file,4,'0') << ", downloaded " << std::dec << c2 << " bytes. Total "
                         << data.size() << " / " << fileSize << " downloaded (" << static_cast<double>(data.size())/fileSize*100.0 << "%).\n\n";
     // TODO: keep reading until there is data left
+    // a block was received successfully: reset the per-block retry budget
+    errorCnt = 0;
     dlIter += 1;
-  } while((data.size()<fileSize) /*&& (dlIter++<ANTPM_RETRIES)*/ );
+  } while((data.size()<fileSize) || (dlIter==0)); // dlIter==0: no block received yet, keep retrying
 
+  CHECK_RETURN_FALSE(data.size()==fileSize);
   return true;
 }
 
@@ -889,6 +902,12 @@ AntMessenger::sendCommand(uchar mesg, uchar *inbuf, uchar len, const size_t time
 bool
 AntMessenger::sendCommand(AntMessage &m, const size_t timeout_ms)
 {
+  const uint8_t chan = m.getPayloadRef()[0];
+  AntChannel& pc = *chs[chan].get();
+  {
+  // the response can arrive before writeMessage() returns: listen before sending
+  AntRespListener respList(pc, m.getMsgId());
+
   bool rv = writeMessage(m);
   if(!rv)
   {
@@ -896,12 +915,6 @@ AntMessenger::sendCommand(AntMessage &m, const size_t timeout_ms)
     return false;
   }
 
-  const uint8_t chan = m.getPayloadRef()[0];
-  AntChannel& pc = *chs[chan].get();
-  {
-  AntRespListener respList(pc, m.getMsgId());
-
-  assert(rv);
   uint8_t respVal;
   rv = respList.waitForResponse(respVal, timeout_ms);
   if(!rv)
